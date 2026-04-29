@@ -1,0 +1,470 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:wght@700&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body-wrap {
+    display: block;
+  }
+
+  .clock-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2.5rem 1rem 2rem;
+    gap: 2rem;
+  }
+
+  .clock-face {
+    position: relative;
+    width: 260px;
+    height: 260px;
+  }
+
+  .clock-svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 4px 24px rgba(0,0,0,0.13));
+  }
+
+  .digital-display {
+    font-family: 'DM Mono', monospace;
+    font-size: 42px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+    letter-spacing: 2px;
+    text-align: center;
+  }
+
+  .date-display {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    letter-spacing: 1px;
+    text-align: center;
+    margin-top: 4px;
+  }
+
+  .alarm-panel {
+    width: 100%;
+    max-width: 340px;
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .alarm-panel-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    color: var(--color-text-primary);
+    font-weight: 700;
+  }
+
+  .alarm-set-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .alarm-set-row input[type="time"] {
+    flex: 1;
+    padding: 8px 12px;
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: var(--border-radius-md);
+    font-family: 'DM Mono', monospace;
+    font-size: 15px;
+    background: var(--color-background-secondary);
+    color: var(--color-text-primary);
+    outline: none;
+  }
+
+  .btn-add {
+    padding: 8px 18px;
+    background: var(--color-text-primary);
+    color: var(--color-background-primary);
+    border: none;
+    border-radius: var(--border-radius-md);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.15s;
+  }
+  .btn-add:hover { opacity: 0.8; }
+
+  .alarms-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .alarm-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: var(--color-background-secondary);
+    border-radius: var(--border-radius-md);
+    border: 0.5px solid var(--color-border-tertiary);
+    transition: border-color 0.2s;
+  }
+
+  .alarm-item.active-ring {
+    border-color: #1D9E75;
+    background: #E1F5EE;
+    animation: ringPulse 0.6s ease-in-out infinite alternate;
+  }
+
+  @keyframes ringPulse {
+    from { box-shadow: 0 0 0 0px rgba(29,158,117,0.3); }
+    to { box-shadow: 0 0 0 6px rgba(29,158,117,0); }
+  }
+
+  .alarm-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+  }
+
+  .alarm-item.active-ring .alarm-time {
+    color: #0F6E56;
+  }
+
+  .alarm-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .toggle {
+    position: relative;
+    width: 36px;
+    height: 20px;
+    cursor: pointer;
+  }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .toggle-track {
+    position: absolute;
+    inset: 0;
+    background: var(--color-border-tertiary);
+    border-radius: 20px;
+    transition: background 0.2s;
+  }
+  .toggle input:checked ~ .toggle-track {
+    background: #1D9E75;
+  }
+  .toggle-thumb {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 14px;
+    height: 14px;
+    background: white;
+    border-radius: 50%;
+    transition: left 0.2s;
+  }
+  .toggle input:checked ~ .toggle-thumb {
+    left: 19px;
+  }
+
+  .btn-del {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    padding: 2px 4px;
+    border-radius: 4px;
+    transition: color 0.15s;
+  }
+  .btn-del:hover { color: #E24B4A; }
+
+  .empty-msg {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    text-align: center;
+    font-family: 'DM Mono', monospace;
+    padding: 8px 0;
+  }
+
+  .snooze-bar {
+    display: none;
+    justify-content: center;
+    gap: 10px;
+    margin-top: -0.5rem;
+  }
+  .snooze-bar.visible { display: flex; }
+
+  .btn-snooze, .btn-dismiss {
+    padding: 7px 18px;
+    border-radius: var(--border-radius-md);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    cursor: pointer;
+    border: 0.5px solid;
+    transition: opacity 0.15s;
+  }
+  .btn-snooze {
+    background: #E1F5EE;
+    color: #0F6E56;
+    border-color: #5DCAA5;
+  }
+  .btn-dismiss {
+    background: var(--color-text-primary);
+    color: var(--color-background-primary);
+    border-color: transparent;
+  }
+  .btn-snooze:hover, .btn-dismiss:hover { opacity: 0.8; }
+
+  .ringing-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: #0F6E56;
+    font-weight: 500;
+    display: none;
+  }
+  .alarm-item.active-ring .ringing-label { display: block; }
+</style>
+
+<div class="clock-container">
+  <h2 class="sr-only" style="position:absolute;left:-9999px">Alarm Clock</h2>
+
+  <div>
+    <div class="digital-display" id="digitalTime">00:00:00</div>
+    <div class="date-display" id="dateDisplay">Wednesday, 29 April 2026</div>
+  </div>
+
+  <div class="clock-face">
+    <svg class="clock-svg" viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <clipPath id="cp"><circle cx="130" cy="130" r="115"/></clipPath>
+      </defs>
+      <circle cx="130" cy="130" r="120" fill="var(--color-background-primary)" stroke="var(--color-border-secondary)" stroke-width="1"/>
+      <circle cx="130" cy="130" r="112" fill="none" stroke="var(--color-border-tertiary)" stroke-width="0.5"/>
+
+      <g id="tick-marks"></g>
+
+      <text x="130" y="62" text-anchor="middle" font-family="'Playfair Display', serif" font-size="11" fill="var(--color-text-secondary)">12</text>
+      <text x="200" y="136" text-anchor="middle" font-family="'Playfair Display', serif" font-size="11" fill="var(--color-text-secondary)">3</text>
+      <text x="130" y="210" text-anchor="middle" font-family="'Playfair Display', serif" font-size="11" fill="var(--color-text-secondary)">6</text>
+      <text x="60" y="136" text-anchor="middle" font-family="'Playfair Display', serif" font-size="11" fill="var(--color-text-secondary)">9</text>
+
+      <line id="hourHand" x1="130" y1="130" x2="130" y2="80" stroke="var(--color-text-primary)" stroke-width="5" stroke-linecap="round"/>
+      <line id="minuteHand" x1="130" y1="130" x2="130" y2="55" stroke="var(--color-text-primary)" stroke-width="3" stroke-linecap="round"/>
+      <line id="secondHand" x1="130" y1="142" x2="130" y2="45" stroke="#1D9E75" stroke-width="1.5" stroke-linecap="round"/>
+
+      <circle cx="130" cy="130" r="5" fill="var(--color-text-primary)"/>
+      <circle cx="130" cy="130" r="2.5" fill="#1D9E75"/>
+    </svg>
+  </div>
+
+  <div class="alarm-panel">
+    <div class="alarm-panel-title">Alarms</div>
+    <div class="alarm-set-row">
+      <input type="time" id="alarmInput" />
+      <button class="btn-add" onclick="addAlarm()">+ Add</button>
+    </div>
+    <div class="snooze-bar" id="snoozeBar">
+      <button class="btn-snooze" onclick="snoozeAlarm()">Snooze 5 min</button>
+      <button class="btn-dismiss" onclick="dismissAlarm()">Dismiss</button>
+    </div>
+    <div class="alarms-list" id="alarmsList">
+      <div class="empty-msg" id="emptyMsg">No alarms set</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const tickSvg = document.getElementById('tick-marks');
+  for (let i = 0; i < 60; i++) {
+    const angle = (i / 60) * 360;
+    const isHour = i % 5 === 0;
+    const r1 = isHour ? 100 : 106;
+    const r2 = 112;
+    const rad = (angle - 90) * Math.PI / 180;
+    const x1 = 130 + r1 * Math.cos(rad);
+    const y1 = 130 + r1 * Math.sin(rad);
+    const x2 = 130 + r2 * Math.cos(rad);
+    const y2 = 130 + r2 * Math.sin(rad);
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', x1); line.setAttribute('y1', y1);
+    line.setAttribute('x2', x2); line.setAttribute('y2', y2);
+    line.setAttribute('stroke', isHour ? 'var(--color-text-secondary)' : 'var(--color-border-secondary)');
+    line.setAttribute('stroke-width', isHour ? '2' : '0.8');
+    tickSvg.appendChild(line);
+  }
+
+  let alarms = [];
+  let ringingId = null;
+  let audioCtx = null;
+  let beepInterval = null;
+
+  function rotateHand(el, deg) {
+    el.setAttribute('transform', `rotate(${deg}, 130, 130)`);
+  }
+
+  function updateClock() {
+    const now = new Date();
+    const h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
+    const ms = now.getMilliseconds();
+
+    const secDeg = (s + ms/1000) * 6;
+    const minDeg = (m + s/60) * 6;
+    const hrDeg = ((h % 12) + m/60) * 30;
+
+    rotateHand(document.getElementById('secondHand'), secDeg);
+    rotateHand(document.getElementById('minuteHand'), minDeg);
+    rotateHand(document.getElementById('hourHand'), hrDeg);
+
+    const pad = n => String(n).padStart(2,'0');
+    document.getElementById('digitalTime').textContent = `${pad(h)}:${pad(m)}:${pad(s)}`;
+
+    const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    document.getElementById('dateDisplay').textContent = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()}`;
+
+    if (ringingId === null) {
+      const timeStr = `${pad(h)}:${pad(m)}`;
+      alarms.forEach(a => {
+        if (a.enabled && a.time === timeStr && s === 0) {
+          triggerAlarm(a.id);
+        }
+      });
+    }
+  }
+
+  function triggerAlarm(id) {
+    ringingId = id;
+    renderAlarms();
+    document.getElementById('snoozeBar').classList.add('visible');
+    startBeep();
+  }
+
+  function startBeep() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    let count = 0;
+    beepInterval = setInterval(() => {
+      if (count >= 20) { stopBeep(); return; }
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.frequency.value = count % 2 === 0 ? 880 : 660;
+      gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.18);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.18);
+      count++;
+    }, 350);
+  }
+
+  function stopBeep() {
+    clearInterval(beepInterval);
+  }
+
+  function snoozeAlarm() {
+    stopBeep();
+    const now = new Date();
+    now.setMinutes(now.getMinutes() + 5);
+    const h = String(now.getHours()).padStart(2,'0');
+    const m = String(now.getMinutes()).padStart(2,'0');
+    const snoozeTime = `${h}:${m}`;
+    alarms.push({ id: Date.now(), time: snoozeTime, enabled: true, snooze: true });
+    ringingId = null;
+    document.getElementById('snoozeBar').classList.remove('visible');
+    renderAlarms();
+  }
+
+  function dismissAlarm() {
+    stopBeep();
+    if (ringingId !== null) {
+      const idx = alarms.findIndex(a => a.id === ringingId);
+      if (idx !== -1) alarms[idx].enabled = false;
+    }
+    ringingId = null;
+    document.getElementById('snoozeBar').classList.remove('visible');
+    renderAlarms();
+  }
+
+  function addAlarm() {
+    const val = document.getElementById('alarmInput').value;
+    if (!val) return;
+    alarms.push({ id: Date.now(), time: val, enabled: true });
+    alarms.sort((a,b) => a.time.localeCompare(b.time));
+    document.getElementById('alarmInput').value = '';
+    renderAlarms();
+  }
+
+  function deleteAlarm(id) {
+    if (ringingId === id) dismissAlarm();
+    alarms = alarms.filter(a => a.id !== id);
+    renderAlarms();
+  }
+
+  function toggleAlarm(id) {
+    const a = alarms.find(a => a.id === id);
+    if (a) a.enabled = !a.enabled;
+    if (ringingId === id && !a.enabled) dismissAlarm();
+    renderAlarms();
+  }
+
+  function renderAlarms() {
+    const list = document.getElementById('alarmsList');
+    const empty = document.getElementById('emptyMsg');
+    list.innerHTML = '';
+    if (alarms.length === 0) {
+      empty.style.display = 'block';
+      list.appendChild(empty);
+      return;
+    }
+    empty.style.display = 'none';
+    alarms.forEach(a => {
+      const item = document.createElement('div');
+      item.className = 'alarm-item' + (a.id === ringingId ? ' active-ring' : '');
+
+      const leftSide = document.createElement('div');
+      const timeEl = document.createElement('div');
+      timeEl.className = 'alarm-time';
+      timeEl.textContent = a.time + (a.snooze ? ' (snooze)' : '');
+      const ringLabel = document.createElement('div');
+      ringLabel.className = 'ringing-label';
+      ringLabel.textContent = 'ringing...';
+      leftSide.appendChild(timeEl);
+      leftSide.appendChild(ringLabel);
+
+      const controls = document.createElement('div');
+      controls.className = 'alarm-controls';
+
+      const label = document.createElement('label');
+      label.className = 'toggle';
+      const inp = document.createElement('input');
+      inp.type = 'checkbox';
+      inp.checked = a.enabled;
+      inp.onchange = () => toggleAlarm(a.id);
+      const track = document.createElement('div');
+      track.className = 'toggle-track';
+      const thumb = document.createElement('div');
+      thumb.className = 'toggle-thumb';
+      label.appendChild(inp); label.appendChild(track); label.appendChild(thumb);
+
+      const del = document.createElement('button');
+      del.className = 'btn-del';
+      del.textContent = '✕';
+      del.onclick = () => deleteAlarm(a.id);
+
+      controls.appendChild(label);
+      controls.appendChild(del);
+      item.appendChild(leftSide);
+      item.appendChild(controls);
+      list.appendChild(item);
+    });
+  }
+
+  renderAlarms();
+  updateClock();
+  setInterval(updateClock, 100);
+</script>
